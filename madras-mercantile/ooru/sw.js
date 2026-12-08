@@ -1,5 +1,5 @@
-const CACHE='ooru-city-v1';
-const assets=['./','./index.html','./app.css','./content.js','./art.js','./game.js','./manifest.webmanifest','./icon-192.png','./icon-512.png','./scale.mp4','./jug.mp4','./sheet.mp4'];
+const CACHE='ooru-city-v2';
+const assets=['./','./index.html','./app.css','./festival.js','./night-market.png','./content.js','./art.js','./game.js','./manifest.webmanifest','./icon-192.png','./icon-512.png','./scale.mp4','./jug.mp4','./sheet.mp4'];
 self.addEventListener('install',e=>e.waitUntil(caches.open(CACHE).then(c=>c.addAll(assets)).then(()=>self.skipWaiting())));
 self.addEventListener('activate',e=>e.waitUntil(caches.keys().then(keys=>Promise.all(keys.filter(k=>k.startsWith('ooru-city-')&&k!==CACHE).map(k=>caches.delete(k)))).then(()=>self.clients.claim())));
 self.addEventListener('fetch',e=>{if(e.request.method!=='GET'||!e.request.url.startsWith(self.registration.scope))return;e.respondWith((async()=>{let cache=await caches.open(CACHE),hit=await cache.match(e.request,{ignoreSearch:true});if(!hit)return fetch(e.request);const range=e.request.headers.get('range');if(!range)return hit;const blob=await hit.blob(),m=/^bytes=(\d+)-(\d*)$/.exec(range);if(!m)return fetch(e.request);let a=Number(m[1]),b=Math.min(m[2]?Number(m[2]):blob.size-1,blob.size-1);if(a>b)return new Response(null,{status:416,headers:{'Content-Range':'bytes */'+blob.size}});return new Response(blob.slice(a,b+1),{status:206,headers:{'Content-Type':blob.type,'Content-Range':'bytes '+a+'-'+b+'/'+blob.size,'Content-Length':String(b-a+1),'Accept-Ranges':'bytes'}})})())});
